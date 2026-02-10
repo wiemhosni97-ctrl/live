@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موقع البث المباشر</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 8px;
+            background: white;
+            color: #667eea;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* البث */
+        .broadcaster {
+            text-align: center;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 20px;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+        }
+
+        #localVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        #remoteVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .control-btn {
+            padding: 12px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            background: #667eea;
+            color: white;
+        }
+
+        .control-btn:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+
+        .control-btn.stop {
+            background: #e74c3c;
+        }
+
+        .control-btn.stop:hover {
+            background: #c0392b;
+        }
+
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .status.connecting {
+            background: #f39c12;
+            color: white;
+        }
+
+        .status.connected {
+            background: #27ae60;
+            color: white;
+        }
+
+        .status.error {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .room-info {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .room-id {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .chat-messages {
+            height: 200px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .message {
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 5px;
+            background: white;
+            border-left: 3px solid #667eea;
+        }
+
+        .message.own {
+            background: #e3f2fd;
+            border-left-color: #764ba2;
+            text-align: right;
+        }
+
+        .chat-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input-group input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .chat-input-group button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .join-section {
+            text-align: center;
+        }
+
+        .join-section input {
+            padding: 12px;
+            font-size: 1em;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            margin: 10px 0;
+        }
+
+        .join-section button {
+            padding: 12px 30px;
+            font-size: 1em;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .viewers-count {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            display: inline-block;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .mode-selector {
+                flex-direction: column;
+            }
+
+            .mode-btn {
+                width: 100%;
+            }
+
+            .controls {
+                flex-wrap: wrap;
+            }
+
+            .control-btn {
+                flex: 1;
+                min-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📡 موقع البث المباشر</h1>
+            <p>بث مباشر احترافي للألعاب والمحادثات</p>
+        </div>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="switchMode('broadcaster')">🎥 أنا المُبث</button>
+            <button class="mode-btn" onclick="switchMode('viewer')">👁️ أنا المُشاهد</button>
+        </div>
+
+        <!-- البث -->
+        <div id="broadcaster" class="content active">
+            <h2 style="text-align: center; margin-bottom: 20px; color: #667eea;">🎤 ابدأ البث المباشر</h2>
+            
+            <div class="video-container">
+                <video id="localVideo" playsinline autoplay muted></video>
+            </div>
+
+            <div class="status connecting" id="status">جاري تحضير الكاميرا...</div>
+
+            <div class="controls">
+                <button class="control-btn" onclick="startBroadcast()">▶️ ابدأ البث</button>
+                <button class="control-btn" onclick="toggleVideo()">🎥 إيقاف الفيديو</button>
+                <button class="control-btn" onclick="toggleAudio()">🎙️ إيقاف الصوت</button>
+                <button class="control-btn stop" onclick="stopBroadcast()">⏹️ إيقاف البث</button>
+            </div>
+
+            <div class="room-info">
+                <p>رابط البث:</p>
+                <div class="room-id" id="roomId">جاري التحضير...</div>
+                <button class="control-btn" onclick="copyRoomId()" style="margin-top: 10px;">📋 نسخ الرابط</button>
+            </div>
+
+            <div class="viewers-count" id="viewersCount">عدد المشاهدين: 0</div>
+
+            <div class="chat-container">
+                <h3 style="color: #667eea;">💬 الدردشة</h3>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-group">
+                    <input type="text" id="chatInput" placeholder="اكتب رسالة..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button onclick="sendMessage()">إرسال</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- المشاهدة -->
+        <div id="viewer" class="content">
+            <h2 style="text-align: center; margin-bottom: 20px; color: #667eea;">👁️ اشترك في البث</h2>
+            
+            <div class="join-section">
+                <p style="margin-bottom: 10px;">أدخل رابط البث:</p>
+                <input type="text" id="roomCodeInput" placeholder="مثال: room123">
+                <button onclick="joinStream()">🔗 انضم للبث</button>
+            </div>
+
+            <div class="status connecting" id="viewerStatus" style="display: none;">جاري الاتصال بالبث...</div>
+
+            <div class="video-container" id="viewerVideoContainer" style="display: none; margin-top: 20px;">
+                <video id="remoteVideo" playsinline autoplay></video>
+            </div>
+
+            <div class="chat-container" id="viewerChat" style="display: none; margin-top: 20px;">
+                <h3 style="color: #667eea;">💬 الدردشة</h3>
+                <div class="chat-messages" id="viewerChatMessages"></div>
+                <div class="chat-input-group">
+                    <input type="text" id="viewerChatInput" placeholder="اكتب رسالة..." onkeypress="if(event.key==='Enter') sendViewerMessage()">
+                    <button onclick="sendViewerMessage()">إرسال</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.4.7/dist/peerjs.min.js"></script>
+    <script src="stream-app.js"></script>
+</body>
+</html>
